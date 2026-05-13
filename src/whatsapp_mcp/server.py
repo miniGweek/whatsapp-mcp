@@ -70,11 +70,30 @@ def create_mcp_app(service: Any) -> FastMCP:
 
 
 def create_service_from_env() -> WhatsAppAssistantService:
+    load_env_file(_configured_env_file())
     db_path = Path(os.environ.get("WHATSAPP_MCP_DB", ".data/whatsapp-mcp.sqlite3"))
     return WhatsAppAssistantService(
         store=SQLiteStore(db_path),
         gateway=TwilioWhatsAppGateway.from_env(),
     )
+
+
+def load_env_file(path: Path) -> None:
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+def _configured_env_file() -> Path:
+    env_file = os.environ.get("WHATSAPP_MCP_ENV_FILE")
+    if env_file:
+        return Path(env_file)
+    return Path.cwd() / ".env"
 
 
 def main() -> None:

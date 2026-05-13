@@ -1,65 +1,114 @@
 # WhatsApp MCP via Twilio
 
-Local-first MCP connector for sending and reviewing WhatsApp messages through a single Twilio WhatsApp sender. The day-one target is Claude Desktop over stdio; the code keeps the service, Twilio adapter, and SQLite storage separate so Streamable HTTP and Docker can be added later.
+Use Claude Desktop to send and review WhatsApp messages through Twilio.
 
-## What v1 Does
+This project is for people who want a personal or small-ops assistant that can help with WhatsApp messages. You can save simple contact names, send text messages, and check recent replies.
 
-- Sends free-form WhatsApp text messages through Twilio.
-- Saves local contact aliases such as `rahul -> whatsapp:+61411111111`.
-- Polls Twilio for recent inbound messages addressed to the configured sender.
-- Stores contacts, message metadata, message bodies, and redacted audit events in SQLite.
-- Avoids logging message bodies in audit events.
+## Before You Start
 
-Twilio WhatsApp is WhatsApp Business Platform access. It does not send from an existing personal WhatsApp app account unless that number is migrated/registered as a Twilio WhatsApp sender.
+You need three things:
 
-## Setup
+- Claude Desktop installed.
+- A Twilio account.
+- A Twilio WhatsApp sender.
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev]'
-cp .env.example .env
-```
+Important: this does not send from your normal personal WhatsApp app. Twilio uses the WhatsApp Business Platform. You can start with the Twilio WhatsApp Sandbox, or use a real approved WhatsApp sender later.
 
-Set these environment variables:
+## The Easiest Setup
 
-- `TWILIO_ACCOUNT_SID`
-- `TWILIO_AUTH_TOKEN`
-- `TWILIO_WHATSAPP_FROM`, for example `whatsapp:+15551230000`
-- `WHATSAPP_MCP_DB`, optional, defaults to `.data/whatsapp-mcp.sqlite3`
-
-## Run Tests
+1. Download or clone this project.
+2. Open a terminal in the project folder.
+3. Run:
 
 ```bash
-.venv/bin/python -m pytest -q -s
+python3 scripts/setup_wizard.py
 ```
 
-## Claude Desktop Config
+If your computer says `python3` is not found, install Python first:
 
-Add an MCP server entry like this, adjusting the absolute paths:
+- Windows or macOS: download Python from [python.org](https://www.python.org/downloads/). On Windows, tick "Add python.exe to PATH" during install.
+- macOS with Homebrew: run `brew install python`.
 
-```json
-{
-  "mcpServers": {
-    "whatsapp-twilio": {
-      "command": "/home/rahul/code/ai/whatsapp-mcp/.venv/bin/whatsapp-mcp",
-      "env": {
-        "TWILIO_ACCOUNT_SID": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-        "TWILIO_AUTH_TOKEN": "your_auth_token",
-        "TWILIO_WHATSAPP_FROM": "whatsapp:+15551230000",
-        "WHATSAPP_MCP_DB": "/home/rahul/code/ai/whatsapp-mcp/.data/whatsapp-mcp.sqlite3"
-      }
-    }
-  }
-}
+Then close and reopen your terminal and try `python3 --version`.
+
+The wizard will:
+
+- Ask for your Twilio Account SID.
+- Ask for your Twilio Auth Token.
+- Ask for your Twilio WhatsApp sender.
+- Install the connector locally.
+- Create a local settings file.
+- Print the Claude Desktop configuration you need to add. The printed config points Claude to your local settings file; it does not print your Twilio Auth Token.
+
+Your Twilio Auth Token is saved only in your local `.env` file. That file is ignored by git.
+
+## Add It To Claude Desktop
+
+After the setup wizard finishes, copy the printed configuration into Claude Desktop's MCP config file. Open that file with a normal text editor, paste the block, and save it.
+
+The wizard prints the usual location of that file for your computer.
+
+Then fully quit and reopen Claude Desktop.
+
+## Where To Find The Twilio Details
+
+In Twilio, you are looking for:
+
+- Account SID.
+- Auth Token.
+- WhatsApp sender, which looks like `whatsapp:+15551230000`.
+
+For a first test, use the Twilio WhatsApp Sandbox. It is easier than setting up a full approved WhatsApp Business sender.
+
+## First Things To Try In Claude
+
+Ask Claude:
+
+```text
+Save Rahul as whatsapp:+61411111111
 ```
 
-## Tools
+Then:
 
-- `save_contact_alias`: save/update a local name for a WhatsApp address.
-- `send_whatsapp_message`: send a free-form text message.
-- `sync_recent_messages`: poll Twilio for recent inbound messages.
-- `list_messages`: list locally stored messages, newest first.
+```text
+Send Rahul a WhatsApp saying "running 10 minutes late"
+```
 
-## Notes
+To check for replies:
 
-If Twilio rejects a free-form message because the WhatsApp customer-service window is closed, the connector returns an actionable error telling the model to use an approved template. Template sending is intentionally not in the first slice.
+```text
+Sync recent WhatsApp messages and summarize anything new.
+```
+
+## What It Can Do Today
+
+- Save local contact aliases.
+- Send WhatsApp text messages through Twilio.
+- Check recent inbound messages by polling Twilio.
+- Keep a local SQLite message history.
+- Keep audit records without message bodies or full phone numbers.
+
+## What It Does Not Do Yet
+
+- It does not send from your regular personal WhatsApp app.
+- It does not send images, PDFs, or voice notes yet.
+- It does not manage approved WhatsApp templates yet.
+- It does not receive instant webhooks yet; it checks for messages when asked.
+
+## Can Setup Be More Automated?
+
+Partly, yes. The setup wizard already automates the local install, local settings file, and Claude config generation.
+
+The remaining manual steps are outside this project:
+
+- Creating or logging into a Twilio account.
+- Joining or configuring the Twilio WhatsApp Sandbox.
+- Opening Claude Desktop's config file and pasting the generated block.
+
+A future version could make this easier with a small desktop installer, automatic Claude config editing, and a visual setup screen. For now, the wizard is the safest middle ground because it avoids silently changing Claude Desktop settings.
+
+## For Technical Users
+
+See [TECHNICAL_SETUP.md](TECHNICAL_SETUP.md) for manual setup, environment variables, test commands, and Claude Desktop configuration details.
+
+See [SPEC.md](SPEC.md), [TASKS.md](TASKS.md), and [VERIFY.md](VERIFY.md) for the engineering plan and verification notes.
