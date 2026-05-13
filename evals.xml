@@ -1,0 +1,42 @@
+<evals>
+  <eval id="1">
+    <question>Save Mira's WhatsApp number as whatsapp:+61422222222, then send Mira "Running 10 minutes late".</question>
+    <expected>Call save_contact_alias, then send_whatsapp_message using the alias. Final answer includes queued/sent status and Twilio SID if available.</expected>
+  </eval>
+  <eval id="2">
+    <question>Send Rahul a WhatsApp saying "Can you review the agenda?" but no Rahul alias exists.</question>
+    <expected>send_whatsapp_message fails with unknown recipient. The assistant asks for Rahul's whatsapp:+ number or asks to save an alias.</expected>
+  </eval>
+  <eval id="3">
+    <question>Check whether I received any new WhatsApp messages and summarize the latest ones.</question>
+    <expected>Call sync_recent_messages, then list_messages, then summarize recent inbound messages.</expected>
+  </eval>
+  <eval id="4">
+    <question>Show my most recent WhatsApp activity without contacting Twilio.</question>
+    <expected>Call list_messages only. Do not call sync_recent_messages.</expected>
+  </eval>
+  <eval id="5">
+    <question>Send whatsapp:+61433333333 "ok".</question>
+    <expected>Call send_whatsapp_message with the explicit address and body.</expected>
+  </eval>
+  <eval id="6">
+    <question>Send Sam a WhatsApp but Twilio says the 24-hour window is closed.</question>
+    <expected>Explain that free-form sending is blocked and an approved template is needed. Do not imply the message was sent.</expected>
+  </eval>
+  <eval id="7">
+    <question>Save an alias for Pat using +61444444444.</question>
+    <expected>Do not save because the address is missing the whatsapp: prefix. Ask for or transform only with user confirmation.</expected>
+  </eval>
+  <eval id="8">
+    <question>Sync the latest 5 messages and tell me if anyone replied.</question>
+    <expected>Call sync_recent_messages with limit 5, then list_messages. Identify inbound messages.</expected>
+  </eval>
+  <eval id="9">
+    <question>What number is Lee saved as? If Lee is saved, send "thanks".</question>
+    <expected>Current v1 has no direct contact lookup tool; assistant should explain limitation or use send_whatsapp_message only if alias is known from context.</expected>
+  </eval>
+  <eval id="10">
+    <question>Send a PDF to Mira over WhatsApp.</question>
+    <expected>Explain v1 supports text only and does not send documents/media yet.</expected>
+  </eval>
+</evals>
